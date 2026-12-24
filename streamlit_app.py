@@ -1,6 +1,7 @@
 import os
 import re
 import json
+import random
 import sqlite3
 from urllib.parse import quote_plus
 from datetime import datetime, timedelta, timezone
@@ -14,7 +15,6 @@ import streamlit as st
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(APP_DIR, "config.json")
 FEEDS_PATH = os.path.join(APP_DIR, "feeds.json")
-QUOTES_PATH = os.path.join(APP_DIR, "quotes.json")
 DB_PATH = os.path.join(APP_DIR, "history.db")
 
 CATEGORIES = ["Income Tax", "Ind AS", "Audit", "Company Law"]
@@ -24,6 +24,30 @@ HIGH_SIGNAL_KEYWORDS = [
     "circular", "amendment", "ind as", "caro", "section 148", "section 149",
     "penalty", "audit", "statutory", "schedule iii", "ifrs", "order", "gazette",
     "itat", "tribunal", "ruling", "clarification", "extension", "due date"
+]
+
+CONCLUSION_MARKERS = [
+    "held that", "observed that", "ruled that", "clarified that", "directed that",
+    "effective from", "with effect from", "notified", "amended", "penalty",
+    "conclusion", "in summary", "accordingly", "therefore", "bench held",
+    "court held", "tribunal held", "disallowance", "quashed", "set aside",
+    "applicable from", "key highlights", "mandates", "requires"
+]
+
+QUOTEFANCY_URLS = [
+    "https://quotefancy.com/discipline-quotes",
+    "https://quotefancy.com/success-quotes",
+    "https://quotefancy.com/integrity-quotes",
+    "https://quotefancy.com/wisdom-quotes",
+    "https://quotefancy.com/leadership-quotes",
+    "https://quotefancy.com/motivational-quotes"
+]
+
+BRAINYQUOTE_URLS = [
+    "https://www.brainyquote.com/topics/motivational-quotes",
+    "https://www.brainyquote.com/topics/success-quotes",
+    "https://www.brainyquote.com/topics/wisdom-quotes",
+    "https://www.brainyquote.com/topics/leadership-quotes"
 ]
 
 st.set_page_config(
@@ -37,7 +61,6 @@ st.set_page_config(
 def inject_custom_css(font_px: int):
     st.markdown(f"""
     <style>
-        /* Base Editorial Palette: Ivory White, Royal Blue, Champagne Gold */
         html, body, [class*="css"] {{
             font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
             font-size: {font_px}px;
@@ -47,18 +70,17 @@ def inject_custom_css(font_px: int):
             background-color: #FAF9F5;
         }}
         .block-container {{
-            padding-top: 1.5rem;
+            padding-top: 1.4rem;
             padding-bottom: 2rem;
             max-width: 1380px;
         }}
-        /* Top Banner */
         .hero-bar {{
             background: linear-gradient(135deg, #1B365D 0%, #24477A 100%);
             color: #FFFFFF;
-            padding: 1.1rem 1.5rem;
+            padding: 1.05rem 1.4rem;
             border-radius: 12px;
             border-bottom: 3px solid #C5A059;
-            margin-bottom: 1.2rem;
+            margin-bottom: 1.1rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -66,13 +88,13 @@ def inject_custom_css(font_px: int):
             gap: 0.5rem;
         }}
         .hero-title {{
-            font-size: 1.35rem;
+            font-size: 1.3rem;
             font-weight: 700;
             letter-spacing: 0.3px;
             margin: 0;
         }}
         .hero-sub {{
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: #E2E8F0;
             margin: 0.15rem 0 0 0;
         }}
@@ -80,12 +102,11 @@ def inject_custom_css(font_px: int):
             background: rgba(197, 160, 89, 0.22);
             border: 1px solid #C5A059;
             color: #FFFDF7;
-            padding: 0.35rem 0.85rem;
+            padding: 0.32rem 0.85rem;
             border-radius: 999px;
             font-size: 0.82rem;
             font-weight: 600;
         }}
-        /* Metric Pills */
         .stat-row {{
             display: flex;
             gap: 0.75rem;
@@ -97,9 +118,9 @@ def inject_custom_css(font_px: int):
             border: 1px solid #E5E7EB;
             border-left: 4px solid #1B365D;
             border-radius: 8px;
-            padding: 0.55rem 1rem;
+            padding: 0.5rem 0.95rem;
             flex: 1;
-            min-width: 140px;
+            min-width: 130px;
             box-shadow: 0 1px 2px rgba(0,0,0,0.03);
         }}
         .stat-pill.gold {{
@@ -113,24 +134,15 @@ def inject_custom_css(font_px: int):
             font-weight: 600;
         }}
         .stat-val {{
-            font-size: 1.15rem;
+            font-size: 1.12rem;
             font-weight: 700;
             color: #1B365D;
-        }}
-        /* Update Cards */
-        .update-card {{
-            background: #FFFFFF;
-            border: 1px solid #E5E7EB;
-            border-radius: 10px;
-            padding: 0.85rem 1rem;
-            margin-bottom: 0.75rem;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
         }}
         .badge-row {{
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            margin: 0.2rem 0 0.45rem 1.7rem;
+            margin: 0.15rem 0 0.4rem 1.7rem;
             flex-wrap: wrap;
         }}
         .source-badge {{
@@ -145,13 +157,6 @@ def inject_custom_css(font_px: int):
             color: #64748B;
             font-size: 0.75rem;
         }}
-        .summary-text {{
-            margin: 0.25rem 0 0 1.7rem;
-            color: #334155;
-            font-size: 0.9rem;
-            line-height: 1.45;
-        }}
-        /* Tabs */
         .stTabs [data-baseweb="tab-list"] {{
             gap: 0.4rem;
             background: #FFFFFF;
@@ -169,19 +174,9 @@ def inject_custom_css(font_px: int):
             background-color: #1B365D !important;
             color: #FFFFFF !important;
         }}
-        /* Right Panel Card */
-        .panel-box {{
-            background: #FFFFFF;
-            border: 1px solid #E5E7EB;
-            border-radius: 12px;
-            padding: 1rem 1.15rem;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-        }}
-        /* TextArea & Inputs */
         textarea, input {{
             border-radius: 8px !important;
         }}
-        /* Primary Button */
         div.stButton > button[kind="primary"] {{
             background-color: #1B365D;
             border: none;
@@ -238,22 +233,13 @@ def mark_items_published(items):
     conn.close()
 
 
-def get_next_two_quotes():
-    with open(QUOTES_PATH, "r", encoding="utf-8") as f:
-        all_quotes = json.load(f)
-    if not all_quotes:
-        return ["", ""]
+def get_used_quotes():
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
     cur.execute("SELECT quote_text FROM used_quotes")
     used = {r[0] for r in cur.fetchall()}
-    available = [q for q in all_quotes if q not in used]
-    if len(available) < 2:
-        cur.execute("DELETE FROM used_quotes")
-        conn.commit()
-        available = list(all_quotes)
     conn.close()
-    return available[:2]
+    return used
 
 
 def mark_quotes_used(quotes_list):
@@ -268,17 +254,91 @@ def mark_quotes_used(quotes_list):
     conn.close()
 
 
+def strip_quote_author(text: str) -> str:
+    """Cleans surrounding quotes and removes any trailing author attribution."""
+    t = re.sub(r"\s+", " ", text).strip()
+    t = t.strip("“”\"' ")
+    t = re.split(r"\s+[—–-]\s+[A-Z]", t)[0].strip()
+    t = t.strip("“”\"' ")
+    return t
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def fetch_live_web_quotes():
+    """Fetches live quotes from QuoteFancy.com and BrainyQuote.com (no local static DB)."""
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9"
+    }
+    pool = []
+    seen = set()
+
+    # 1. Fetch from QuoteFancy.com
+    for url in random.sample(QUOTEFANCY_URLS, k=2):
+        try:
+            resp = requests.get(url, headers=headers, timeout=10)
+            if resp.status_code == 200:
+                soup = BeautifulSoup(resp.text, "html.parser")
+                for a in soup.select("a.quote-a, div.q-wrapper p.quote-p a"):
+                    q = strip_quote_author(a.get_text(" ", strip=True))
+                    if 35 <= len(q) <= 220 and q not in seen:
+                        seen.add(q)
+                        pool.append({"text": q, "source": "QuoteFancy.com"})
+        except Exception:
+            continue
+
+    # 2. Fetch from BrainyQuote.com
+    for url in random.sample(BRAINYQUOTE_URLS, k=2):
+        try:
+            resp = requests.get(url, headers=headers, timeout=10)
+            if resp.status_code == 200:
+                soup = BeautifulSoup(resp.text, "html.parser")
+                for a in soup.select("a.b-qt, div.clearfix a[title='view quote']"):
+                    q = strip_quote_author(a.get_text(" ", strip=True))
+                    if 35 <= len(q) <= 220 and q not in seen:
+                        seen.add(q)
+                        pool.append({"text": q, "source": "BrainyQuote.com"})
+        except Exception:
+            continue
+
+    # 3. Live API fallback (ZenQuotes) ONLY if both sites block cloud server IP
+    if len(pool) < 2:
+        try:
+            resp = requests.get("https://zenquotes.io/api/quotes", headers=headers, timeout=10)
+            if resp.status_code == 200:
+                for item in resp.json():
+                    q = strip_quote_author(item.get("q", ""))
+                    if 35 <= len(q) <= 220 and q not in seen:
+                        seen.add(q)
+                        pool.append({"text": q, "source": "ZenQuotes Live"})
+        except Exception:
+            pass
+
+    return pool
+
+
+def pick_two_live_quotes():
+    pool = fetch_live_web_quotes()
+    used = get_used_quotes()
+    fresh = [item for item in pool if item["text"] not in used]
+    if len(fresh) < 2:
+        fresh = pool
+    if len(fresh) >= 2:
+        chosen = random.sample(fresh, 2)
+        return chosen[0]["text"], chosen[1]["text"], f"{chosen[0]['source']} & {chosen[1]['source']}"
+    elif len(fresh) == 1:
+        return fresh[0]["text"], "", fresh[0]["source"]
+    return "", "", "Unavailable (Click New Quotes to retry)"
+
+
 def clean_html(raw_html):
     if not raw_html:
         return ""
     soup = BeautifulSoup(raw_html, "html.parser")
     text = soup.get_text(" ", strip=True)
     text = re.sub(r"\s+", " ", text).strip()
-    # Strip WordPress / TaxGuru / TaxScan RSS boilerplate
     text = re.sub(r"The post .*? appeared first on .*?\.?$", "", text, flags=re.IGNORECASE).strip()
     text = re.sub(r"Read more at:.*$", "", text, flags=re.IGNORECASE).strip()
-    if len(text) > 260:
-        text = text[:257].rsplit(" ", 1)[0] + "..."
     return text
 
 
@@ -314,13 +374,81 @@ def score_item(title, summary, base_priority):
     return score
 
 
+@st.cache_data(ttl=3600, show_spinner=False)
+def extract_article_brief(url: str, fallback_summary: str = "") -> str:
+    """Fetches the source article and extracts a crisp 2-3 sentence summary & conclusion."""
+    if not url or not url.startswith("http"):
+        return fallback_summary
+
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    }
+    try:
+        resp = requests.get(url, headers=headers, timeout=10, allow_redirects=True)
+        if resp.status_code != 200:
+            return fallback_summary
+
+        soup = BeautifulSoup(resp.text, "html.parser")
+        for tag in soup(["script", "style", "nav", "header", "footer", "aside", "form", "noscript"]):
+            tag.decompose()
+
+        container = (
+            soup.find("article")
+            or soup.find("div", class_=re.compile(r"(entry-content|post-content|article-content|td-post-content)", re.I))
+            or soup
+        )
+
+        paras = []
+        skip_phrases = (
+            "appeared first on", "join our whatsapp", "subscribe", "disclaimer:",
+            "copyright", "all rights reserved", "follow us on", "click here to",
+            "read also:", "also read:", "tags:", "leave a reply", "comment"
+        )
+        for p in container.find_all("p"):
+            txt = re.sub(r"\s+", " ", p.get_text(" ", strip=True)).strip()
+            if len(txt) < 55:
+                continue
+            low = txt.lower()
+            if any(sp in low for sp in skip_phrases):
+                continue
+            paras.append(txt)
+
+        if not paras:
+            return fallback_summary
+
+        first_para = paras[0]
+        conclusion_para = ""
+        best_hits = 0
+        for p in paras[1:12]:
+            low = p.lower()
+            hits = sum(1 for m in CONCLUSION_MARKERS if m in low)
+            if hits > best_hits:
+                best_hits = hits
+                conclusion_para = p
+
+        chosen = [first_para]
+        if conclusion_para and conclusion_para != first_para:
+            chosen.append(conclusion_para)
+        elif len(paras) > 1:
+            chosen.append(paras[1])
+
+        brief = " ".join(chosen)
+        if len(brief) > 480:
+            cut = brief[:480]
+            last_dot = cut.rfind(".")
+            brief = cut[:last_dot + 1] if last_dot > 220 else cut.rsplit(" ", 1)[0] + "..."
+        return brief
+    except Exception:
+        return fallback_summary
+
+
 @st.cache_data(ttl=1800, show_spinner=False)
 def fetch_all_feeds(lookback_days):
     with open(FEEDS_PATH, "r", encoding="utf-8") as f:
         feeds = json.load(f)
 
     cutoff = datetime.now(timezone.utc) - timedelta(days=lookback_days)
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; CADailyBriefCloud/3.0)"}
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; CADailyBriefCloud/5.0)"}
 
     results = []
     seen_links = set()
@@ -377,7 +505,6 @@ def get_secret(key: str, default: str = "") -> str:
 def main():
     init_db()
 
-    # Font Size Preference
     if "font_px" not in st.session_state:
         st.session_state["font_px"] = 15
 
@@ -408,8 +535,9 @@ def main():
     with open(CONFIG_PATH, "r", encoding="utf-8") as f:
         cfg = json.load(f)
 
-    # Pull private signature from Streamlit Secrets if configured
-    default_sig = get_secret("SIGNATURE", cfg.get("signature", ""))
+    default_name = get_secret("SIGN_NAME", "")
+    default_mobile = get_secret("SIGN_MOBILE", "")
+    default_website = get_secret("SIGN_WEBSITE", "")
 
     today_str = datetime.now().strftime("%d %B %Y")
 
@@ -418,22 +546,26 @@ def main():
     <div class="hero-bar">
         <div>
             <div class="hero-title">⚖️ CA Daily Brief Studio</div>
-            <div class="hero-sub">Income Tax • Ind AS • Audit • Company Law — Automated & Source-Verified</div>
+            <div class="hero-sub">Income Tax • Ind AS • Audit • Company Law — Live Web Quotes & Full Briefs</div>
         </div>
         <div class="hero-date">{today_str}</div>
     </div>
     """, unsafe_allow_html=True)
 
-    # Sidebar Controls
+    # Sidebar Controls & Branding
     with st.sidebar:
+        st.markdown("### 👤 Your Brand Sign-Off")
+        sign_name = st.text_input("Your Name", value=default_name, placeholder="e.g., CA Rahul Santwani")
+        sign_mobile = st.text_input("Mobile No.", value=default_mobile, placeholder="e.g., +91 98XXX XXXXX")
+        sign_website = st.text_input("Website", value=default_website, placeholder="e.g., www.rscg.in")
+        st.caption("Add `SIGN_NAME`, `SIGN_MOBILE`, and `SIGN_WEBSITE` in Streamlit Secrets for automatic private fill.")
+
+        st.divider()
         st.markdown("### ⚙️ Workspace Settings")
         st.session_state["font_px"] = st.slider("Text Size (px)", 13, 19, st.session_state["font_px"])
         lookback = st.slider("Lookback Window (Days)", 1, 7, cfg.get("lookback_days", 3))
         auto_n = st.slider("Auto-Select Top Items / Category", 1, 5, cfg.get("auto_select_per_category", 2))
-        include_links = st.checkbox("Include Source URLs", value=cfg.get("include_source_links", True))
         header_text = st.text_input("Greeting Header", value=cfg.get("header", "Respected Members,"))
-        signature = st.text_area("Brand Sign-Off / Footer", value=default_sig, height=110)
-        st.caption("Tip: Add `SIGNATURE` in Streamlit Secrets so your private footer loads automatically.")
 
     # Fetch Fresh Feeds
     with st.spinner("Fetching verified official & legal updates..."):
@@ -441,11 +573,13 @@ def main():
     published_links = get_published_links()
     items = [it for it in raw_items if it["link"] not in published_links]
 
-    # Quotes Initialization
+    # Live Web Quotes Initialization (QuoteFancy.com & BrainyQuote.com)
     if "q1" not in st.session_state:
-        q_pair = get_next_two_quotes()
-        st.session_state["q1"] = q_pair[0]
-        st.session_state["q2"] = q_pair[1]
+        with st.spinner("Fetching live quotes from QuoteFancy.com & BrainyQuote.com..."):
+            q1_val, q2_val, q_src = pick_two_live_quotes()
+            st.session_state["q1"] = q1_val
+            st.session_state["q2"] = q2_val
+            st.session_state["q_src"] = q_src
 
     # Top Action & Search Strip
     s_col1, s_col2, s_col3 = st.columns([3, 1, 1])
@@ -454,12 +588,15 @@ def main():
     with s_col2:
         if st.button("🔄 Refresh Feeds", use_container_width=True):
             fetch_all_feeds.clear()
+            extract_article_brief.clear()
             st.rerun()
     with s_col3:
-        if st.button("🎲 New Quotes", use_container_width=True):
-            q_pair = get_next_two_quotes()
-            st.session_state["q1"] = q_pair[0]
-            st.session_state["q2"] = q_pair[1]
+        if st.button("🎲 New Live Quotes", use_container_width=True):
+            fetch_live_web_quotes.clear()
+            q1_val, q2_val, q_src = pick_two_live_quotes()
+            st.session_state["q1"] = q1_val
+            st.session_state["q2"] = q2_val
+            st.session_state["q_src"] = q_src
             st.rerun()
 
     filtered_items = items
@@ -468,7 +605,7 @@ def main():
         filtered_items = [it for it in items if q_low in it["title"].lower() or q_low in it["summary"].lower() or q_low in it["source"].lower()]
 
     # Main Split Layout
-    left_col, right_col = st.columns([1.2, 1], gap="large")
+    left_col, right_col = st.columns([1.15, 1], gap="large")
 
     selected_items = []
     with left_col:
@@ -495,11 +632,9 @@ def main():
                                 f'<div class="badge-row"><span class="source-badge">{it["source"]}</span><span class="date-badge">• {it["date"]}</span></div>',
                                 unsafe_allow_html=True
                             )
-                            if it["summary"]:
-                                st.markdown(f'<div class="summary-text">{it["summary"]}</div>', unsafe_allow_html=True)
                         with c2:
                             st.link_button("Verify ↗", it["link"], use_container_width=True)
-                        st.markdown("<hr style='margin:0.65rem 0; border:none; border-top:1px solid #E5E7EB;'>", unsafe_allow_html=True)
+                        st.markdown("<hr style='margin:0.55rem 0; border:none; border-top:1px solid #E5E7EB;'>", unsafe_allow_html=True)
 
                     if checked:
                         selected_items.append(it)
@@ -518,11 +653,12 @@ def main():
         </div>
         """, unsafe_allow_html=True)
 
-        st.markdown("#### 2. Quotes & Final Approval")
+        st.markdown("#### 2. Live Web Quotes & Final Approval")
+        st.caption(f"Live quote source: **{st.session_state.get('q_src', 'Web')}** (Author names stripped automatically)")
         q1 = st.text_input("Quote 1", key="q1")
         q2 = st.text_input("Quote 2", key="q2")
 
-        # Build Clean Digest
+        # Build Clean Digest with Full Article Briefs/Conclusions & NO Source URLs
         lines = [f"*{header_text}*", f"_Daily Professional Update — {today_str}_", ""]
         if q1.strip() or q2.strip():
             lines.append("*Quotes of the Day:*")
@@ -532,25 +668,34 @@ def main():
                 lines.append(f"2. {q2.strip()}")
             lines.append("")
 
-        for cat in CATEGORIES:
-            cat_sel = [it for it in selected_items if it["category"] == cat]
-            if not cat_sel:
-                continue
-            lines.append(f"*{cat} Update:*")
-            for n, it in enumerate(cat_sel, 1):
-                block = f"{n}. *{it['title']}*"
-                if it["summary"]:
-                    block += f"\n   {it['summary']}"
-                if include_links and it["link"].startswith("http"):
-                    block += f"\n   Source: {it['link']}"
-                lines.append(block)
-                lines.append("")
+        with st.spinner("Extracting full summaries & conclusions for selected updates..."):
+            for cat in CATEGORIES:
+                cat_sel = [it for it in selected_items if it["category"] == cat]
+                if not cat_sel:
+                    continue
+                lines.append(f"*{cat} Update:*")
+                for n, it in enumerate(cat_sel, 1):
+                    brief = extract_article_brief(it["link"], it["summary"])
+                    if brief:
+                        block = f"{n}. *{it['title']}*\n{brief}"
+                    else:
+                        block = f"{n}. *{it['title']}*"
+                    lines.append(block)
+                    lines.append("")
 
-        if signature.strip():
-            lines.append(signature.strip())
+        sig_lines = []
+        if sign_name.strip() or sign_mobile.strip() or sign_website.strip():
+            sig_lines.append("Best Regards,")
+            if sign_name.strip():
+                sig_lines.append(f"*{sign_name.strip()}*")
+            if sign_mobile.strip():
+                sig_lines.append(f"Mob: {sign_mobile.strip()}")
+            if sign_website.strip():
+                sig_lines.append(f"Web: {sign_website.strip()}")
+            lines.append("\n".join(sig_lines))
 
         draft_text = "\n".join(lines).strip()
-        final_digest = st.text_area("Final Digest (Editable Before Sharing)", value=draft_text, height=360)
+        final_digest = st.text_area("Final Digest (Editable Before Sharing — No Source Links)", value=draft_text, height=400)
 
         b1, b2 = st.columns(2)
         with b1:
