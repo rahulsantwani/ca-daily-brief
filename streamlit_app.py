@@ -27,11 +27,172 @@ HIGH_SIGNAL_KEYWORDS = [
 ]
 
 st.set_page_config(
-    page_title="CA Daily Brief Cloud",
+    page_title="CA Daily Brief Studio",
     page_icon="⚖️",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
+
+
+def inject_custom_css(font_px: int):
+    st.markdown(f"""
+    <style>
+        /* Base Editorial Palette: Ivory White, Royal Blue, Champagne Gold */
+        html, body, [class*="css"] {{
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            font-size: {font_px}px;
+            color: #1B2A4A;
+        }}
+        .stApp {{
+            background-color: #FAF9F5;
+        }}
+        .block-container {{
+            padding-top: 1.5rem;
+            padding-bottom: 2rem;
+            max-width: 1380px;
+        }}
+        /* Top Banner */
+        .hero-bar {{
+            background: linear-gradient(135deg, #1B365D 0%, #24477A 100%);
+            color: #FFFFFF;
+            padding: 1.1rem 1.5rem;
+            border-radius: 12px;
+            border-bottom: 3px solid #C5A059;
+            margin-bottom: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }}
+        .hero-title {{
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            margin: 0;
+        }}
+        .hero-sub {{
+            font-size: 0.85rem;
+            color: #E2E8F0;
+            margin: 0.15rem 0 0 0;
+        }}
+        .hero-date {{
+            background: rgba(197, 160, 89, 0.22);
+            border: 1px solid #C5A059;
+            color: #FFFDF7;
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }}
+        /* Metric Pills */
+        .stat-row {{
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }}
+        .stat-pill {{
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-left: 4px solid #1B365D;
+            border-radius: 8px;
+            padding: 0.55rem 1rem;
+            flex: 1;
+            min-width: 140px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }}
+        .stat-pill.gold {{
+            border-left-color: #C5A059;
+        }}
+        .stat-label {{
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #64748B;
+            font-weight: 600;
+        }}
+        .stat-val {{
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1B365D;
+        }}
+        /* Update Cards */
+        .update-card {{
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }}
+        .badge-row {{
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.2rem 0 0.45rem 1.7rem;
+            flex-wrap: wrap;
+        }}
+        .source-badge {{
+            background: #EEF2F7;
+            color: #1B365D;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+        }}
+        .date-badge {{
+            color: #64748B;
+            font-size: 0.75rem;
+        }}
+        .summary-text {{
+            margin: 0.25rem 0 0 1.7rem;
+            color: #334155;
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }}
+        /* Tabs */
+        .stTabs [data-baseweb="tab-list"] {{
+            gap: 0.4rem;
+            background: #FFFFFF;
+            padding: 0.35rem;
+            border-radius: 10px;
+            border: 1px solid #E5E7EB;
+        }}
+        .stTabs [data-baseweb="tab"] {{
+            border-radius: 8px;
+            padding: 0.45rem 1rem;
+            font-weight: 600;
+            color: #475569;
+        }}
+        .stTabs [aria-selected="true"] {{
+            background-color: #1B365D !important;
+            color: #FFFFFF !important;
+        }}
+        /* Right Panel Card */
+        .panel-box {{
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 1rem 1.15rem;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+        }}
+        /* TextArea & Inputs */
+        textarea, input {{
+            border-radius: 8px !important;
+        }}
+        /* Primary Button */
+        div.stButton > button[kind="primary"] {{
+            background-color: #1B365D;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+        }}
+        div.stButton > button[kind="primary"]:hover {{
+            background-color: #274C77;
+        }}
+    </style>
+    """, unsafe_allow_html=True)
 
 
 def init_db():
@@ -113,9 +274,21 @@ def clean_html(raw_html):
     soup = BeautifulSoup(raw_html, "html.parser")
     text = soup.get_text(" ", strip=True)
     text = re.sub(r"\s+", " ", text).strip()
-    if len(text) > 280:
-        text = text[:277].rsplit(" ", 1)[0] + "..."
+    # Strip WordPress / TaxGuru / TaxScan RSS boilerplate
+    text = re.sub(r"The post .*? appeared first on .*?\.?$", "", text, flags=re.IGNORECASE).strip()
+    text = re.sub(r"Read more at:.*$", "", text, flags=re.IGNORECASE).strip()
+    if len(text) > 260:
+        text = text[:257].rsplit(" ", 1)[0] + "..."
     return text
+
+
+def is_junk_title(title: str) -> bool:
+    t = title.strip()
+    if len(t) < 18:
+        return True
+    if t.startswith("-") or re.fullmatch(r"[\w\.-]+\.(gov|in|org|com)", t.lower()):
+        return True
+    return False
 
 
 def parse_entry_date(entry):
@@ -147,7 +320,7 @@ def fetch_all_feeds(lookback_days):
         feeds = json.load(f)
 
     cutoff = datetime.now(timezone.utc) - timedelta(days=lookback_days)
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; CADailyBriefCloud/2.0)"}
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; CADailyBriefCloud/3.0)"}
 
     results = []
     seen_links = set()
@@ -162,8 +335,10 @@ def fetch_all_feeds(lookback_days):
                 for entry in parsed.entries[:15]:
                     link = entry.get("link", "").strip()
                     title = entry.get("title", "").strip()
+                    if not link or is_junk_title(title):
+                        continue
                     norm_title = re.sub(r"\W+", "", title.lower())[:60]
-                    if not link or link in seen_links or norm_title in seen_titles:
+                    if link in seen_links or norm_title in seen_titles:
                         continue
                     dt = parse_entry_date(entry)
                     if dt < cutoff:
@@ -171,7 +346,7 @@ def fetch_all_feeds(lookback_days):
                     seen_links.add(link)
                     seen_titles.add(norm_title)
                     summary = clean_html(entry.get("summary", entry.get("description", "")))
-                    if summary.lower().startswith(title.lower()[:40]):
+                    if summary.lower().startswith(title.lower()[:35]) or is_junk_title(summary):
                         summary = ""
                     results.append({
                         "category": cat,
@@ -189,97 +364,165 @@ def fetch_all_feeds(lookback_days):
     return results
 
 
+def get_secret(key: str, default: str = "") -> str:
+    val = os.environ.get(key, "")
+    try:
+        if key in st.secrets:
+            val = str(st.secrets[key])
+    except Exception:
+        pass
+    return val if val else default
+
+
 def main():
     init_db()
 
-    # Optional PIN protection via Streamlit Secrets or Environment Variable (APP_PIN)
-    required_pin = os.environ.get("APP_PIN", "")
-    try:
-        if "APP_PIN" in st.secrets:
-            required_pin = str(st.secrets["APP_PIN"])
-    except Exception:
-        pass
+    # Font Size Preference
+    if "font_px" not in st.session_state:
+        st.session_state["font_px"] = 15
 
+    inject_custom_css(st.session_state["font_px"])
+
+    # PIN Lock Screen
+    required_pin = get_secret("APP_PIN", "")
     if required_pin and not st.session_state.get("authenticated", False):
-        st.title("⚖️ CA Daily Brief Cloud")
-        pin_input = st.text_input("Enter Access PIN", type="password")
-        if st.button("Unlock", type="primary"):
-            if pin_input == required_pin:
-                st.session_state["authenticated"] = True
-                st.rerun()
-            else:
-                st.error("Incorrect PIN.")
+        _, mid, _ = st.columns([1, 1.2, 1])
+        with mid:
+            st.markdown("""
+            <div class="hero-bar" style="justify-content:center; text-align:center;">
+                <div>
+                    <div class="hero-title">⚖️ CA Daily Brief Studio</div>
+                    <div class="hero-sub">Private Executive Workspace</div>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+            pin_input = st.text_input("Enter Access PIN", type="password", placeholder="••••••")
+            if st.button("Unlock Workspace", type="primary", use_container_width=True):
+                if pin_input == required_pin:
+                    st.session_state["authenticated"] = True
+                    st.rerun()
+                else:
+                    st.error("Incorrect PIN. Please try again.")
         st.stop()
 
     with open(CONFIG_PATH, "r", encoding="utf-8") as f:
         cfg = json.load(f)
 
-    # Header
-    col_h1, col_h2 = st.columns([4, 1])
-    with col_h1:
-        st.markdown("### ⚖️ CA Daily Brief Cloud")
-        st.caption("Automated Official & Legal Feeds • Auto-Drafted • Mobile & Laptop Ready")
-    with col_h2:
-        if st.button("🔄 Refresh Feeds", use_container_width=True):
-            fetch_all_feeds.clear()
-            st.rerun()
+    # Pull private signature from Streamlit Secrets if configured
+    default_sig = get_secret("SIGNATURE", cfg.get("signature", ""))
 
-    # Sidebar Settings
+    today_str = datetime.now().strftime("%d %B %Y")
+
+    # Hero Header
+    st.markdown(f"""
+    <div class="hero-bar">
+        <div>
+            <div class="hero-title">⚖️ CA Daily Brief Studio</div>
+            <div class="hero-sub">Income Tax • Ind AS • Audit • Company Law — Automated & Source-Verified</div>
+        </div>
+        <div class="hero-date">{today_str}</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # Sidebar Controls
     with st.sidebar:
-        st.header("Settings")
+        st.markdown("### ⚙️ Workspace Settings")
+        st.session_state["font_px"] = st.slider("Text Size (px)", 13, 19, st.session_state["font_px"])
         lookback = st.slider("Lookback Window (Days)", 1, 7, cfg.get("lookback_days", 3))
         auto_n = st.slider("Auto-Select Top Items / Category", 1, 5, cfg.get("auto_select_per_category", 2))
         include_links = st.checkbox("Include Source URLs", value=cfg.get("include_source_links", True))
         header_text = st.text_input("Greeting Header", value=cfg.get("header", "Respected Members,"))
-        signature = st.text_area("Brand Sign-Off / Footer", value=cfg.get("signature", ""), height=110)
+        signature = st.text_area("Brand Sign-Off / Footer", value=default_sig, height=110)
+        st.caption("Tip: Add `SIGNATURE` in Streamlit Secrets so your private footer loads automatically.")
 
-    # Fetch & Filter Already Published
-    with st.spinner("Fetching verified feeds (CBDT, ICAI, NFRA, MCA, TaxGuru, TaxScan, LiveLaw)..."):
+    # Fetch Fresh Feeds
+    with st.spinner("Fetching verified official & legal updates..."):
         raw_items = fetch_all_feeds(lookback)
     published_links = get_published_links()
     items = [it for it in raw_items if it["link"] not in published_links]
 
-    # Quotes
+    # Quotes Initialization
     if "q1" not in st.session_state:
         q_pair = get_next_two_quotes()
         st.session_state["q1"] = q_pair[0]
         st.session_state["q2"] = q_pair[1]
 
-    # Responsive Layout: 2 columns on desktop, stacks cleanly on mobile
-    left_col, right_col = st.columns([1.15, 1], gap="large")
+    # Top Action & Search Strip
+    s_col1, s_col2, s_col3 = st.columns([3, 1, 1])
+    with s_col1:
+        search_q = st.text_input("Search updates", placeholder="🔍 Filter by keyword (e.g., ITAT, CBDT, NFRA, Ind AS, Section 148)...", label_visibility="collapsed")
+    with s_col2:
+        if st.button("🔄 Refresh Feeds", use_container_width=True):
+            fetch_all_feeds.clear()
+            st.rerun()
+    with s_col3:
+        if st.button("🎲 New Quotes", use_container_width=True):
+            q_pair = get_next_two_quotes()
+            st.session_state["q1"] = q_pair[0]
+            st.session_state["q2"] = q_pair[1]
+            st.rerun()
+
+    filtered_items = items
+    if search_q.strip():
+        q_low = search_q.strip().lower()
+        filtered_items = [it for it in items if q_low in it["title"].lower() or q_low in it["summary"].lower() or q_low in it["source"].lower()]
+
+    # Main Split Layout
+    left_col, right_col = st.columns([1.2, 1], gap="large")
 
     selected_items = []
     with left_col:
         st.markdown("#### 1. Review & Verify Updates")
-        tabs = st.tabs(CATEGORIES)
+        tab_labels = [f"{cat} ({sum(1 for x in filtered_items if x['category'] == cat)})" for cat in CATEGORIES]
+        tabs = st.tabs(tab_labels)
+
         for tab, cat in zip(tabs, CATEGORIES):
             with tab:
-                cat_items = [it for it in items if it["category"] == cat]
+                cat_items = [it for it in filtered_items if it["category"] == cat]
                 if not cat_items:
-                    st.info(f"No new unpublished {cat} updates in the last {lookback} days.")
+                    st.info(f"No fresh unpublished {cat} updates in the last {lookback} days.")
                     continue
+
                 for idx, it in enumerate(cat_items):
                     key = f"chk_{cat}_{idx}_{it['link'][:25]}"
                     default_checked = idx < auto_n
-                    c1, c2 = st.columns([5, 1.3])
-                    with c1:
-                        checked = st.checkbox(f"**{it['title']}**", value=default_checked, key=key)
-                        st.caption(f"{it['source']} • {it['date']}")
-                        if it["summary"]:
-                            st.write(it["summary"])
-                    with c2:
-                        st.link_button("Verify ↗", it["link"], use_container_width=True)
-                    st.divider()
+
+                    with st.container():
+                        c1, c2 = st.columns([5.2, 1.2])
+                        with c1:
+                            checked = st.checkbox(f"**{it['title']}**", value=default_checked, key=key)
+                            st.markdown(
+                                f'<div class="badge-row"><span class="source-badge">{it["source"]}</span><span class="date-badge">• {it["date"]}</span></div>',
+                                unsafe_allow_html=True
+                            )
+                            if it["summary"]:
+                                st.markdown(f'<div class="summary-text">{it["summary"]}</div>', unsafe_allow_html=True)
+                        with c2:
+                            st.link_button("Verify ↗", it["link"], use_container_width=True)
+                        st.markdown("<hr style='margin:0.65rem 0; border:none; border-top:1px solid #E5E7EB;'>", unsafe_allow_html=True)
+
                     if checked:
                         selected_items.append(it)
 
     with right_col:
+        st.markdown(f"""
+        <div class="stat-row">
+            <div class="stat-pill">
+                <div class="stat-label">Fresh Updates</div>
+                <div class="stat-val">{len(items)}</div>
+            </div>
+            <div class="stat-pill gold">
+                <div class="stat-label">Selected for Brief</div>
+                <div class="stat-val">{len(selected_items)}</div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
         st.markdown("#### 2. Quotes & Final Approval")
         q1 = st.text_input("Quote 1", key="q1")
         q2 = st.text_input("Quote 2", key="q2")
 
-        # Build Digest
-        today_str = datetime.now().strftime("%d %B %Y")
+        # Build Clean Digest
         lines = [f"*{header_text}*", f"_Daily Professional Update — {today_str}_", ""]
         if q1.strip() or q2.strip():
             lines.append("*Quotes of the Day:*")
@@ -307,20 +550,19 @@ def main():
             lines.append(signature.strip())
 
         draft_text = "\n".join(lines).strip()
-        final_digest = st.text_area("Edit Before Sharing (WhatsApp / Telegram Ready)", value=draft_text, height=380)
+        final_digest = st.text_area("Final Digest (Editable Before Sharing)", value=draft_text, height=360)
 
-        # Action Row
         b1, b2 = st.columns(2)
         with b1:
-            if st.button("✅ Approve & Log (No Repeats)", type="primary", use_container_width=True):
+            if st.button("✅ Approve & Log", type="primary", use_container_width=True):
                 mark_items_published(selected_items)
                 mark_quotes_used([q1, q2])
-                st.success("Approved & logged! These items & quotes won't repeat tomorrow.")
+                st.success("Approved & logged! Won't repeat tomorrow.")
         with b2:
             wa_url = f"https://wa.me/?text={quote_plus(final_digest)}"
             st.link_button("📲 Share on WhatsApp", wa_url, use_container_width=True)
 
-        with st.expander("📋 1-Tap Copy Box (Mobile & Desktop)"):
+        with st.expander("📋 1-Tap Copy Box (Telegram / LinkedIn)"):
             st.code(final_digest, language=None)
 
 
