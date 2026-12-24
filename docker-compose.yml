@@ -1,0 +1,10 @@
+services:
+  ca-daily-brief:
+    build: .
+    container_name: ca-daily-brief
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./history.db:/app/history.db
+      - ./config.json:/app/config.json
+    restart: unless-stopped

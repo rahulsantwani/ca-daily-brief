@@ -1,0 +1,75 @@
+{
+  "Income Tax": [
+    {
+      "name": "Official CBDT / Income Tax",
+      "url": "https://news.google.com/rss/search?q=site:incometaxindia.gov.in+OR+(CBDT+notification+OR+circular)+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+      "priority": 3
+    },
+    {
+      "name": "TaxGuru - Income Tax",
+      "url": "https://taxguru.in/income-tax/feed/",
+      "priority": 2
+    },
+    {
+      "name": "TaxScan - Income Tax",
+      "url": "https://www.taxscan.in/category/income-tax/feed/",
+      "priority": 2
+    },
+    {
+      "name": "LiveLaw - Tax",
+      "url": "https://www.livelaw.in/rss/tax",
+      "priority": 2
+    }
+  ],
+  "Ind AS": [
+    {
+      "name": "Official ICAI / Ind AS Updates",
+      "url": "https://news.google.com/rss/search?q=(site:icai.org+OR+%22Ind+AS%22+OR+%22Accounting+Standard%22)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+      "priority": 3
+    },
+    {
+      "name": "IFRS Foundation News",
+      "url": "https://www.ifrs.org/news-and-events/news/rss/",
+      "priority": 2
+    },
+    {
+      "name": "TaxGuru - Accounting & Ind AS",
+      "url": "https://taxguru.in/chartered-accountant/feed/",
+      "priority": 1
+    }
+  ],
+  "Audit": [
+    {
+      "name": "Official NFRA & ICAI Audit",
+      "url": "https://news.google.com/rss/search?q=(site:nfra.gov.in+OR+NFRA+order+OR+%22ICAI%22+audit+OR+CARO)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+      "priority": 3
+    },
+    {
+      "name": "TaxGuru - Audit & Assurance",
+      "url": "https://taxguru.in/chartered-accountant/audit/feed/",
+      "priority": 2
+    },
+    {
+      "name": "TaxScan - ICAI & Audit",
+      "url": "https://www.taxscan.in/category/icai/feed/",
+      "priority": 1
+    }
+  ],
+  "Company Law": [
+    {
+      "name": "Official MCA Notifications",
+      "url": "https://news.google.com/rss/search?q=(site:mca.gov.in+OR+%22MCA%22+notification+OR+%22Companies+Act%22+amendment)+when:5d&hl=en-IN&gl=IN&ceid=IN:en",
+      "priority": 3
+    },
+    {
+      "name": "TaxGuru - Company Law",
+      "url": "https://taxguru.in/company-law/feed/",
+      "priority": 2
+    },
+    {
+      "name": "TaxScan - Corporate Law",
+      "url": "https://www.taxscan.in/category/corporate-law/feed/",
+      "priority": 2
+    }
+  ]
+}
