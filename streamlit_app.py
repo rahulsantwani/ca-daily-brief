@@ -17,11 +17,12 @@ CONFIG_PATH = os.path.join(APP_DIR, "config.json")
 FEEDS_PATH = os.path.join(APP_DIR, "feeds.json")
 DB_PATH = os.path.join(APP_DIR, "history.db")
 
-CATEGORIES = ["Income Tax", "Ind AS", "Audit", "Company Law"]
+CATEGORIES = ["Income Tax", "IDT / GST", "Ind AS", "Audit", "Company Law", "MSME"]
 
 HIGH_SIGNAL_KEYWORDS = [
-    "supreme court", "high court", "cbdt", "mca", "nfra", "icai", "notification",
-    "circular", "amendment", "ind as", "caro", "section 148", "section 149",
+    "supreme court", "high court", "cbdt", "cbic", "gst", "gstr", "itc", "cgst", "igst",
+    "mca", "nfra", "icai", "notification", "circular", "amendment", "ind as", "caro",
+    "section 148", "section 149", "section 43b", "msme", "msmed", "udyam", "treds", "msefc",
     "penalty", "audit", "statutory", "schedule iii", "ifrs", "order", "gazette",
     "itat", "tribunal", "ruling", "clarification", "extension", "due date"
 ]
@@ -158,15 +159,16 @@ def inject_custom_css(font_px: int):
             font-size: 0.75rem;
         }}
         .stTabs [data-baseweb="tab-list"] {{
-            gap: 0.4rem;
+            gap: 0.35rem;
             background: #FFFFFF;
             padding: 0.35rem;
             border-radius: 10px;
             border: 1px solid #E5E7EB;
+            flex-wrap: wrap;
         }}
         .stTabs [data-baseweb="tab"] {{
             border-radius: 8px;
-            padding: 0.45rem 1rem;
+            padding: 0.42rem 0.85rem;
             font-weight: 600;
             color: #475569;
         }}
@@ -255,7 +257,6 @@ def mark_quotes_used(quotes_list):
 
 
 def strip_quote_author(text: str) -> str:
-    """Cleans surrounding quotes and removes any trailing author attribution."""
     t = re.sub(r"\s+", " ", text).strip()
     t = t.strip("“”\"' ")
     t = re.split(r"\s+[—–-]\s+[A-Z]", t)[0].strip()
@@ -265,7 +266,6 @@ def strip_quote_author(text: str) -> str:
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def fetch_live_web_quotes():
-    """Fetches live quotes from QuoteFancy.com and BrainyQuote.com (no local static DB)."""
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         "Accept-Language": "en-US,en;q=0.9"
@@ -273,7 +273,6 @@ def fetch_live_web_quotes():
     pool = []
     seen = set()
 
-    # 1. Fetch from QuoteFancy.com
     for url in random.sample(QUOTEFANCY_URLS, k=2):
         try:
             resp = requests.get(url, headers=headers, timeout=10)
@@ -287,7 +286,6 @@ def fetch_live_web_quotes():
         except Exception:
             continue
 
-    # 2. Fetch from BrainyQuote.com
     for url in random.sample(BRAINYQUOTE_URLS, k=2):
         try:
             resp = requests.get(url, headers=headers, timeout=10)
@@ -301,7 +299,6 @@ def fetch_live_web_quotes():
         except Exception:
             continue
 
-    # 3. Live API fallback (ZenQuotes) ONLY if both sites block cloud server IP
     if len(pool) < 2:
         try:
             resp = requests.get("https://zenquotes.io/api/quotes", headers=headers, timeout=10)
@@ -328,7 +325,7 @@ def pick_two_live_quotes():
         return chosen[0]["text"], chosen[1]["text"], f"{chosen[0]['source']} & {chosen[1]['source']}"
     elif len(fresh) == 1:
         return fresh[0]["text"], "", fresh[0]["source"]
-    return "", "", "Unavailable (Click New Quotes to retry)"
+    return "", "", "Unavailable (Click New Live Quotes to retry)"
 
 
 def clean_html(raw_html):
@@ -376,7 +373,6 @@ def score_item(title, summary, base_priority):
 
 @st.cache_data(ttl=3600, show_spinner=False)
 def extract_article_brief(url: str, fallback_summary: str = "") -> str:
-    """Fetches the source article and extracts a crisp 2-3 sentence summary & conclusion."""
     if not url or not url.startswith("http"):
         return fallback_summary
 
@@ -448,7 +444,7 @@ def fetch_all_feeds(lookback_days):
         feeds = json.load(f)
 
     cutoff = datetime.now(timezone.utc) - timedelta(days=lookback_days)
-    headers = {"User-Agent": "Mozilla/5.0 (compatible; CADailyBriefCloud/5.0)"}
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; CADailyBriefCloud/6.0)"}
 
     results = []
     seen_links = set()
@@ -546,7 +542,7 @@ def main():
     <div class="hero-bar">
         <div>
             <div class="hero-title">⚖️ CA Daily Brief Studio</div>
-            <div class="hero-sub">Income Tax • Ind AS • Audit • Company Law — Live Web Quotes & Full Briefs</div>
+            <div class="hero-sub">Income Tax • IDT / GST • Ind AS • Audit • Company Law • MSME</div>
         </div>
         <div class="hero-date">{today_str}</div>
     </div>
@@ -573,7 +569,7 @@ def main():
     published_links = get_published_links()
     items = [it for it in raw_items if it["link"] not in published_links]
 
-    # Live Web Quotes Initialization (QuoteFancy.com & BrainyQuote.com)
+    # Live Web Quotes Initialization
     if "q1" not in st.session_state:
         with st.spinner("Fetching live quotes from QuoteFancy.com & BrainyQuote.com..."):
             q1_val, q2_val, q_src = pick_two_live_quotes()
@@ -584,7 +580,7 @@ def main():
     # Top Action & Search Strip
     s_col1, s_col2, s_col3 = st.columns([3, 1, 1])
     with s_col1:
-        search_q = st.text_input("Search updates", placeholder="🔍 Filter by keyword (e.g., ITAT, CBDT, NFRA, Ind AS, Section 148)...", label_visibility="collapsed")
+        search_q = st.text_input("Search updates", placeholder="🔍 Filter by keyword (e.g., GST, CBIC, MSME, ITAT, NFRA, Ind AS)...", label_visibility="collapsed")
     with s_col2:
         if st.button("🔄 Refresh Feeds", use_container_width=True):
             fetch_all_feeds.clear()
@@ -658,7 +654,6 @@ def main():
         q1 = st.text_input("Quote 1", key="q1")
         q2 = st.text_input("Quote 2", key="q2")
 
-        # Build Clean Digest with Full Article Briefs/Conclusions & NO Source URLs
         lines = [f"*{header_text}*", f"_Daily Professional Update — {today_str}_", ""]
         if q1.strip() or q2.strip():
             lines.append("*Quotes of the Day:*")

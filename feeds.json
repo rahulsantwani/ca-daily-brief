@@ -21,6 +21,23 @@
       "priority": 2
     }
   ],
+  "IDT / GST": [
+    {
+      "name": "Official CBIC / GST Portal",
+      "url": "https://news.google.com/rss/search?q=(site:cbic.gov.in+OR+site:gst.gov.in+OR+(CBIC+notification+OR+%22GST+Council%22+OR+%22GST+circular%22))+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+      "priority": 3
+    },
+    {
+      "name": "TaxGuru - GST",
+      "url": "https://taxguru.in/goods-and-service-tax/feed/",
+      "priority": 2
+    },
+    {
+      "name": "TaxScan - GST",
+      "url": "https://www.taxscan.in/category/gst/feed/",
+      "priority": 2
+    }
+  ],
   "Ind AS": [
     {
       "name": "Official ICAI / Ind AS Updates",
@@ -69,6 +86,23 @@
     {
       "name": "TaxScan - Corporate Law",
       "url": "https://www.taxscan.in/category/corporate-law/feed/",
+      "priority": 2
+    }
+  ],
+  "MSME": [
+    {
+      "name": "Official MSME / PIB / TReDS",
+      "url": "https://news.google.com/rss/search?q=(site:msme.gov.in+OR+(site:pib.gov.in+MSME)+OR+%22MSMED%22+OR+%22TReDS%22+OR+%22Udyam%22+OR+%22MSEFC%22)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+      "priority": 3
+    },
+    {
+      "name": "TaxGuru - MSME",
+      "url": "https://taxguru.in/tag/msme/feed/",
+      "priority": 2
+    },
+    {
+      "name": "TaxScan - MSME",
+      "url": "https://www.taxscan.in/tag/msme/feed/",
       "priority": 2
     }
   ]
