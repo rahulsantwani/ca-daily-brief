@@ -705,10 +705,24 @@ def extract_briefs_concurrent(selected_items: list) -> dict:
     return briefs
 
 
+MAX_PIN_ATTEMPTS = 3
+
+
+def _make_session_token(pin: str) -> str:
+    return hmac.new(pin.encode("utf-8"), b"ca-daily-brief-remember-v1", hashlib.sha256).hexdigest()[:32]
+
+
 def enforce_pin_gate():
     required_pin = get_secret("APP_PIN", "")
     if not required_pin:
         return False
+
+    expected_token = _make_session_token(required_pin)
+
+    # Auto-unlock if a valid saved session token is present in the URL (from "Remember me")
+    saved_token = st.query_params.get("session", "")
+    if saved_token and hmac.compare_digest(str(saved_token), expected_token):
+        st.session_state["authenticated"] = True
 
     if st.session_state.get("authenticated", False):
         return True
@@ -734,21 +748,34 @@ def enforce_pin_gate():
             st.error(f"Too many failed attempts. Locked for {remaining} seconds.")
             st.stop()
 
-        pin_input = st.text_input("Enter Access PIN", type="password", placeholder="••••••")
-        if st.button("Unlock Workspace", type="primary", use_container_width=True):
+        with st.form("pin_login_form", clear_on_submit=False):
+            pin_input = st.text_input(
+                "Enter Access PIN",
+                type="password",
+                placeholder="••••••",
+                autocomplete="current-password"
+            )
+            remember_me = st.checkbox("Save login / Keep me signed in (bookmarkable session)", value=True)
+            submitted = st.form_submit_button("Unlock Workspace", type="primary", use_container_width=True)
+
+        if submitted:
             if hmac.compare_digest(pin_input.strip(), required_pin):
                 st.session_state["authenticated"] = True
                 st.session_state["pin_fails"] = 0
+                if remember_me:
+                    st.query_params["session"] = expected_token
+                else:
+                    st.query_params.pop("session", None)
                 st.rerun()
             else:
                 st.session_state["pin_fails"] += 1
-                if st.session_state["pin_fails"] >= 5:
+                if st.session_state["pin_fails"] >= MAX_PIN_ATTEMPTS:
                     st.session_state["pin_lock_until"] = time.time() + 60
                     st.session_state["pin_fails"] = 0
-                    st.error("5 failed attempts. Locked for 60 seconds.")
+                    st.error(f"{MAX_PIN_ATTEMPTS} failed attempts. Locked for 60 seconds.")
                 else:
-                    left = 5 - st.session_state["pin_fails"]
-                    st.error(f"Incorrect PIN. {left} attempts remaining.")
+                    left = MAX_PIN_ATTEMPTS - st.session_state["pin_fails"]
+                    st.error(f"Incorrect PIN. {left} attempt{'s' if left > 1 else ''} remaining.")
     st.stop()
 
 
@@ -782,6 +809,11 @@ def main():
     with st.sidebar:
         if not pin_configured:
             st.warning("⚠️ `APP_PIN` is not set in Secrets. App is currently open without PIN protection.")
+        else:
+            if st.button("🔒 Lock / Sign Out", use_container_width=True):
+                st.session_state["authenticated"] = False
+                st.query_params.pop("session", None)
+                st.rerun()
 
         if using_postgres():
             st.success("🗄️ Storage: **Cloud PostgreSQL** (Durable)")
