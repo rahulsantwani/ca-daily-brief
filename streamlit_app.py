@@ -459,7 +459,16 @@ def clean_html(raw_html: str) -> str:
     text = re.sub(r"\s+", " ", text).strip()
     text = re.sub(r"The post .*? appeared first on .*?\.?$", "", text, flags=re.IGNORECASE).strip()
     text = re.sub(r"Read more at:.*$", "", text, flags=re.IGNORECASE).strip()
+    text = re.sub(r"\s*(?:Source|Via|Courtesy)\s*:.*$", "", text, flags=re.IGNORECASE).strip()
     return text
+
+
+def clean_title(title: str) -> str:
+    """Strips trailing publisher/site reference names (e.g., ' - TaxGuru', ' | Economic Times')."""
+    t = re.sub(r"\s+", " ", (title or "")).strip()
+    # Google News & RSS feeds append ' - Site Name' or ' | Site Name' at the end
+    t = re.sub(r"\s+[-–—|]\s+[A-Za-z0-9\.&'\s]{2,45}$", "", t).strip()
+    return t
 
 
 def is_junk_title(title: str) -> bool:
@@ -527,7 +536,7 @@ def _fetch_single_feed(cat: str, feed_info: dict, cutoff: datetime):
         parsed = feedparser.parse(resp.content)
         for entry in parsed.entries[:18]:
             link = entry.get("link", "").strip()
-            title = entry.get("title", "").strip()
+            title = clean_title(entry.get("title", ""))
             if not link or is_junk_title(title):
                 continue
             dt = parse_entry_date(entry)
