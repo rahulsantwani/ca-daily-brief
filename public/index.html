@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CA Daily Brief Studio</title>
+  <style>
+    :root {
+      --bg: #FAF9F5;
+      --card: #FFFFFF;
+      --navy: #1B365D;
+      --navy-hover: #274C77;
+      --gold: #C5A059;
+      --text: #1B2A4A;
+      --muted: #64748B;
+      --border: #E5E7EB;
+      --font-size: 15px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: var(--font-size);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container { max-width: 1360px; margin: 0 auto; padding: 1rem; }
+    .hero {
+      background: linear-gradient(135deg, #1B365D 0%, #24477A 100%);
+      color: #FFF;
+      padding: 1rem 1.35rem;
+      border-radius: 12px;
+      border-bottom: 3px solid var(--gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .hero h1 { margin: 0; font-size: 1.25rem; }
+    .hero p { margin: 0.15rem 0 0; font-size: 0.84rem; color: #E2E8F0; }
+    .hero-right { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .pill-date {
+      background: rgba(197, 160, 89, 0.22);
+      border: 1px solid var(--gold);
+      color: #FFFDF7;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--navy);
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+    }
+    .btn:hover { background: #F1F5F9; }
+    .btn-primary { background: var(--navy); color: #FFF; border-color: var(--navy); }
+    .btn-primary:hover { background: var(--navy-hover); }
+    .btn-gold { background: var(--gold); color: var(--text); border-color: var(--gold); }
+    .btn-gold:hover { filter: brightness(0.95); }
+    .btn-sm { padding: 0.25rem 0.6rem; font-size: 0.78rem; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 768px) {
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .toolbar input { grid-column: 1 / -1; }
+    }
+    input[type="text"], input[type="password"], textarea, select {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: #FFF;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 1.1rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.6rem;
+    }
+    .tab {
+      padding: 0.38rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: #F8FAFC;
+      color: #475569;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--navy); color: #FFF; }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.7rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-left { display: flex; gap: 0.6rem; align-items: flex-start; flex: 1; }
+    .item-left input[type="checkbox"] { margin-top: 0.25rem; width: 17px; height: 17px; accent-color: var(--navy); cursor: pointer; }
+    .item-title { font-weight: 600; color: var(--text); }
+    .badges { display: flex; gap: 0.45rem; align-items: center; margin-top: 0.25rem; flex-wrap: wrap; }
+    .badge {
+      background: #EEF2F7;
+      color: var(--navy);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+    }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    .stats { display: flex; gap: 0.65rem; margin-bottom: 0.9rem; }
+    .stat-box {
+      flex: 1;
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: 8px;
+      padding: 0.5rem 0.85rem;
+    }
+    .stat-box.gold { border-left-color: var(--gold); }
+    .stat-label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 1.15rem; font-weight: 700; color: var(--navy); }
+    .field-group { margin-bottom: 0.7rem; }
+    .field-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--navy); }
+    .actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 0.65rem; }
+    .warn-box {
+      background: #FEF3C7;
+      border: 1px solid #F59E0B;
+      color: #92400E;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      margin: 0.5rem 0;
+    }
+    .hidden { display: none !important; }
+    .lock-wrap { max-width: 420px; margin: 10vh auto; }
+    details { margin-bottom: 0.75rem; border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.75rem; background: #FCFBF7; }
+    summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; color: var(--navy); }
+  </style>
+</head>
+<body>
+  <!-- PIN Lock Screen -->
+  <div id="lockScreen" class="container lock-wrap hidden">
+    <div class="hero" style="justify-content:center; text-align:center;">
+      <div>
+        <h1>⚖️ CA Daily Brief Studio</h1>
+        <p>Private Executive Workspace</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="field-group">
+        <label for="pinInput">Enter Access PIN</label>
+        <input type="password" id="pinInput" placeholder="••••••" />
+      </div>
+      <button class="btn btn-primary" style="width:100%" id="unlockBtn">Unlock Workspace</button>
+      <p id="pinError" class="muted" style="color:#B91C1C; margin-top:0.5rem;"></p>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div id="appScreen" class="container hidden">
+    <div class="hero">
+      <div>
+        <h1>⚖️ CA Daily Brief Studio</h1>
+        <p>Income Tax • IDT / GST • Ind AS • Audit • Company Law • MSME</p>
+      </div>
+      <div class="hero-right">
+        <span class="pill-date" id="istDatePill"></span>
+        <button class="btn btn-sm" id="fontDown">A-</button>
+        <button class="btn btn-sm" id="fontUp">A+</button>
+        <button class="btn btn-sm" id="healthBtn">📡 Feed Health</button>
+      </div>
+    </div>
+
+    <div id="pinWarning" class="warn-box hidden">
+      ⚠️ <strong>APP_PIN</strong> is not set in Netlify Environment Variables. Set it in Netlify Dashboard → Site Configuration → Environment Variables to lock this workspace.
+    </div>
+
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="🔍 Filter updates (e.g., GST, CBIC, MSME, ITAT, NFRA, Ind AS)..." />
+      <select id="lookbackSelect" style="width:auto;">
+        <option value="3">Last 3 Days</option>
+        <option value="5" selected>Last 5 Days</option>
+        <option value="7">Last 7 Days</option>
+        <option value="14">Last 14 Days</option>
+      </select>
+      <button class="btn" id="refreshBtn">🔄 Refresh Feeds</button>
+      <button class="btn" id="newQuotesBtn">🎲 New Live Quotes</button>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT PANEL -->
+      <div class="card">
+        <h3 style="margin:0 0 0.7rem;">1. Review & Verify Updates</h3>
+
+        <details>
+          <summary>➕ Add Manual Custom Update (CBDT / CBIC / ICAI / MCA Circular)</summary>
+          <div style="margin-top:0.6rem;">
+            <div class="field-group">
+              <label>Category</label>
+              <select id="mCat">
+                <option>Income Tax</option><option>IDT / GST</option><option>Ind AS</option>
+                <option>Audit</option><option>Company Law</option><option>MSME</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label>Headline / Citation</label>
+              <input type="text" id="mTitle" placeholder="e.g., CBDT Circular No. ..." />
+            </div>
+            <div class="field-group">
+              <label>Brief Summary / Conclusion</label>
+              <textarea id="mBrief" rows="3"></textarea>
+            </div>
+            <button class="btn btn-primary btn-sm" id="addManualBtn">Add & Select Update</button>
+          </div>
+        </details>
+
+        <div class="tabs" id="categoryTabs"></div>
+        <div id="itemsList"><p class="muted">Loading verified feeds...</p></div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div>
+        <div class="stats">
+          <div class="stat-box"><div class="stat-label">Fresh Updates</div><div class="stat-val" id="statFresh">0</div></div>
+          <div class="stat-box gold"><div class="stat-label">Selected for Brief</div><div class="stat-val" id="statSelected">0</div></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 0.35rem;">2. Live Web Quotes & Final Approval</h3>
+          <p class="muted" id="quoteSourceLine" style="margin:0 0 0.65rem;">Fetching live quotes...</p>
+
+          <div class="field-group">
+            <label>Quote 1</label>
+            <input type="text" id="q1Input" />
+          </div>
+          <div class="field-group">
+            <label>Quote 2</label>
+            <input type="text" id="q2Input" />
+          </div>
+
+          <details>
+            <summary>👤 Your Brand Sign-Off (Name, Mobile, Website)</summary>
+            <div style="margin-top:0.6rem;">
+              <div class="field-group"><label>Greeting Header</label><input type="text" id="headerInput" value="Respected Members," /></div>
+              <div class="field-group"><label>Your Name</label><input type="text" id="signName" placeholder="CA Your Name" /></div>
+              <div class="field-group"><label>Mobile No.</label><input type="text" id="signMobile" placeholder="+91 XXXXX XXXXX" /></div>
+              <div class="field-group"><label>Website</label><input type="text" id="signWebsite" placeholder="www.yourwebsite.in" /></div>
+            </div>
+          </details>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+            <span class="muted" id="digestStatus">Final Digest (Editable — No Source Links)</span>
+            <button class="btn btn-sm" id="resetDraftBtn">↺ Reset Draft</button>
+          </div>
+          <textarea id="finalDigest" rows="15"></textarea>
+          <div id="waWarn" class="warn-box hidden"></div>
+
+          <button class="btn btn-gold" style="width:100%; margin-top:0.65rem;" id="copyBtn">📋 Copy Full Digest to Clipboard</button>
+          <div class="actions-row">
+            <button class="btn btn-primary" id="approveBtn">✅ Approve & Log</button>
+            <a class="btn" id="waLink" href="#" target="_blank" rel="noopener">📲 Share on WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feed Health Modal -->
+  <div id="healthModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.5); display:flex; align-items:center; justify-content:center; padding:1rem; z-index:99;">
+    <div class="card" style="max-width:560px; width:100%; max-height:80vh; overflow:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+        <h3 style="margin:0;">📡 Feed Health Diagnostics</h3>
+        <button class="btn btn-sm" id="closeHealthBtn">✕ Close</button>
+      </div>
+      <div id="healthBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = ["Income Tax", "IDT / GST", "Ind AS", "Audit", "Company Law", "MSME"];
+    let sessionToken = sessionStorage.getItem("cadb_token") || "";
+    let allItems = [];
+    let customItems = [];
+    let publishedHistory = [];
+    let feedHealth = [];
+    let selectedIds = new Set();
+    let briefsCache = {};
+    let activeTab = CATEGORIES[0];
+    let manualEdited = false;
+
+    function istToday() {
+      return new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata", day: "2-digit", month: "long", year: "numeric"
+      }).format(new Date());
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { ...(opts.headers || {}), "x-session-token": sessionToken };
+      if (opts.body && !headers["Content-Type"]) headers["Content-Type"] = "application/json";
+      const resp = await fetch(`/.netlify/functions/${path}`, { ...opts, headers });
+      if (resp.status === 401) {
+        sessionStorage.removeItem("cadb_token");
+        location.reload();
+        throw new Error("Unauthorized");
+      }
+      return resp.json();
+    }
+
+    function applyBranding(b) {
+      const saved = JSON.parse(localStorage.getItem("cadb_branding") || "{}");
+      document.getElementById("signName").value = saved.name || b?.name || "";
+      document.getElementById("signMobile").value = saved.mobile || b?.mobile || "";
+      document.getElementById("signWebsite").value = saved.website || b?.website || "";
+    }
+
+    function saveBrandingLocal() {
+      localStorage.setItem("cadb_branding", JSON.stringify({
+        name: document.getElementById("signName").value.trim(),
+        mobile: document.getElementById("signMobile").value.trim(),
+        website: document.getElementById("signWebsite").value.trim()
+      }));
+      manualEdited = false;
+      renderDigest();
+    }
+
+    async function init() {
+      document.getElementById("istDatePill").textContent = `${istToday()} (IST)`;
+      const status = await fetch("/.netlify/functions/auth").then(r => r.json());
+      if (status.pinRequired && !sessionToken) {
+        document.getElementById("lockScreen").classList.remove("hidden");
+      } else {
+        if (!status.pinRequired) document.getElementById("pinWarning").classList.remove("hidden");
+        applyBranding(status.branding);
+        await enterApp();
+      }
+    }
+
+    document.getElementById("unlockBtn").onclick = async () => {
+      const pin = document.getElementById("pinInput").value;
+      const resp = await fetch("/.netlify/functions/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin })
+      });
+      const res = await resp.json();
+
+      if (res.ok) {
+        sessionToken = res.token || "";
+        sessionStorage.setItem("cadb_token", sessionToken);
+        document.getElementById("lockScreen").classList.add("hidden");
+        applyBranding(res.branding);
+        await enterApp();
+      } else {
+        document.getElementById("pinError").textContent = res.error || "Incorrect PIN. Please try again.";
+      }
+    };
+
+    document.getElementById("pinInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") document.getElementById("unlockBtn").click();
+    });
+
+    async function enterApp() {
+      document.getElementById("appScreen").classList.remove("hidden");
+      await Promise.all([loadFeeds(), loadQuotes()]);
+    }
+
+    async function loadFeeds() {
+      document.getElementById("itemsList").innerHTML = `<p class="muted">Fetching all 6 categories concurrently...</p>`;
+      const days = document.getElementById("lookbackSelect").value;
+      const data = await api(`feeds?days=${days}`);
+      feedHealth = data.health || [];
+      publishedHistory = data.published || [];
+      allItems = data.items || [];
+
+      selectedIds.clear();
+      for (const cat of CATEGORIES) {
+        const top = [...customItems, ...allItems].filter(it => it.category === cat).slice(0, 2);
+        top.forEach(it => selectedIds.add(it.id));
+      }
+      renderTabs();
+      renderItems();
+      await fetchMissingBriefsAndRender();
+    }
+
+    async function loadQuotes() {
+      document.getElementById("quoteSourceLine").textContent = "Fetching live quotes from QuoteFancy.com & BrainyQuote.com...";
+      const q = await api("quotes");
+      document.getElementById("q1Input").value = q.q1 || "";
+      document.getElementById("q2Input").value = q.q2 || "";
+      document.getElementById("quoteSourceLine").innerHTML = `Live quote source: <strong>${escapeHtml(q.source)}</strong> (Author names stripped)`;
+      manualEdited = false;
+      renderDigest();
+    }
+
+    function getCombinedItems() {
+      return [...customItems, ...allItems];
+    }
+
+    function getFilteredItems() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const combined = getCombinedItems();
+      if (!q) return combined;
+      return combined.filter(it =>
+        it.title.toLowerCase().includes(q) ||
+        (it.summary || "").toLowerCase().includes(q) ||
+        it.source.toLowerCase().includes(q)
+      );
+    }
+
+    function renderTabs() {
+      const filtered = getFilteredItems();
+      const tabsEl = document.getElementById("categoryTabs");
+      tabsEl.innerHTML = "";
+
+      for (const cat of CATEGORIES) {
+        const count = filtered.filter(x => x.category === cat).length;
+        const btn = document.createElement("button");
+        btn.className = `tab ${activeTab === cat ? "active" : ""}`;
+        btn.textContent = `${cat} (${count})`;
+        btn.onclick = () => { activeTab = cat; renderTabs(); renderItems(); };
+        tabsEl.appendChild(btn);
+      }
+      const histBtn = document.createElement("button");
+      histBtn.className = `tab ${activeTab === "__HISTORY__" ? "active" : ""}`;
+      histBtn.textContent = `🕒 History & Undo (${publishedHistory.length})`;
+      histBtn.onclick = () => { activeTab = "__HISTORY__"; renderTabs(); renderItems(); };
+      tabsEl.appendChild(histBtn);
+    }
+
+    function renderItems() {
+      const listEl = document.getElementById("itemsList");
+      document.getElementById("statFresh").textContent = getCombinedItems().length;
+      document.getElementById("statSelected").textContent = selectedIds.size;
+
+      if (activeTab === "__HISTORY__") {
+        if (!publishedHistory.length) {
+          listEl.innerHTML = `<p class="muted">No published items logged yet.</p>`;
+          return;
+        }
+        listEl.innerHTML = publishedHistory.slice(0, 30).map((p, idx) => `
+          <div class="item-row">
+            <div>
+              <div class="item-title">${escapeHtml(p.title)}</div>
+              <div class="muted">${escapeHtml(p.category)} • Logged: ${escapeHtml(p.publishedAt)}</div>
+            </div>
+            <button class="btn btn-sm" onclick="undoPublish(${idx})">↩ Undo</button>
+          </div>
+        `).join("");
+        return;
+      }
+
+      const catItems = getFilteredItems().filter(x => x.category === activeTab);
+      if (!catItems.length) {
+        listEl.innerHTML = `<p class="muted">No fresh unpublished ${escapeHtml(activeTab)} updates found.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = catItems.map(it => `
+        <div class="item-row">
+          <label class="item-left">
+            <input type="checkbox" ${selectedIds.has(it.id) ? "checked" : ""} onchange="toggleItem('${it.id}', this.checked)" />
+            <div>
+              <div class="item-title">${escapeHtml(it.title)}</div>
+              <div class="badges">
+                <span class="badge">${escapeHtml(it.source)}</span>
+                <span class="muted">• ${escapeHtml(it.date)}</span>
+              </div>
+            </div>
+          </label>
+          ${it.link.startsWith("http") ? `<a class="btn btn-sm" href="${escapeHtml(it.link)}" target="_blank" rel="noopener">Verify ↗</a>` : ""}
+        </div>
+      `).join("");
+    }
+
+    window.toggleItem = async (id, checked) => {
+      if (checked) selectedIds.add(id);
+      else selectedIds.delete(id);
+      document.getElementById("statSelected").textContent = selectedIds.size;
+      manualEdited = false;
+      await fetchMissingBriefsAndRender();
+    };
+
+    window.undoPublish = async (idx) => {
+      const target = publishedHistory[idx];
+      if (!target) return;
+      await api("history", { method: "DELETE", body: JSON.stringify({ link: target.link }) });
+      await loadFeeds();
+    };
+
+    async function fetchMissingBriefsAndRender() {
+      const selected = getCombinedItems().filter(it => selectedIds.has(it.id));
+      const missing = selected.filter(it => !(it.id in briefsCache) && it.link.startsWith("http"));
+      if (missing.length) {
+        document.getElementById("digestStatus").textContent = "Decoding links & extracting summaries concurrently...";
+        const res = await api("brief", {
+          method: "POST",
+          body: JSON.stringify({ items: missing.map(m => ({ id: m.id, link: m.link, title: m.title, summary: m.summary })) })
+        });
+        Object.assign(briefsCache, res.briefs || {});
+      }
+      document.getElementById("digestStatus").textContent = "Final Digest (Editable — No Source Links)";
+      renderDigest();
+    }
+
+    function buildDigestText() {
+      const header = document.getElementById("headerInput").value.trim() || "Respected Members,";
+      const q1 = document.getElementById("q1Input").value.trim();
+      const q2 = document.getElementById("q2Input").value.trim();
+      const lines = [`*${header}*`, `_Daily Professional Update — ${istToday()}_`, ""];
+
+      if (q1 || q2) {
+        lines.push("*Quotes of the Day:*");
+        if (q1) lines.push(`1. ${q1}`);
+        if (q2) lines.push(`2. ${q2}`);
+        lines.push("");
+      }
+
+      const selected = getCombinedItems().filter(it => selectedIds.has(it.id));
+      for (const cat of CATEGORIES) {
+        const catSel = selected.filter(it => it.category === cat);
+        if (!catSel.length) continue;
+        lines.push(`*${cat} Update:*`);
+        catSel.forEach((it, idx) => {
+          const brief = briefsCache[it.id] !== undefined ? briefsCache[it.id] : (it.summary || "");
+          lines.push(brief ? `${idx + 1}. *${it.title}*\n${brief}` : `${idx + 1}. *${it.title}*`);
+          lines.push("");
+        });
+      }
+
+      const name = document.getElementById("signName").value.trim();
+      const mob = document.getElementById("signMobile").value.trim();
+      const web = document.getElementById("signWebsite").value.trim();
+      if (name || mob || web) {
+        lines.push("Best Regards,");
+        if (name) lines.push(`*${name}*`);
+        if (mob) lines.push(`Mob: ${mob}`);
+        if (web) lines.push(`Web: ${web}`);
+      }
+      return lines.join("\n").trim();
+    }
+
+    function renderDigest() {
+      const box = document.getElementById("finalDigest");
+      if (!manualEdited) box.value = buildDigestText();
+      updateWhatsAppLink();
+    }
+
+    function updateWhatsAppLink() {
+      const text = document.getElementById("finalDigest").value;
+      const encoded = encodeURIComponent(text);
+      document.getElementById("waLink").href = `https://wa.me/?text=${encoded}`;
+      const warn = document.getElementById("waWarn");
+      if (encoded.length > 3500) {
+        warn.textContent = `⚠️ Digest is ${text.length.toLocaleString()} chars (${encoded.length.toLocaleString()} URL-encoded). WhatsApp wa.me links may truncate long text — use "Copy Full Digest" and paste directly into WhatsApp.`;
+        warn.classList.remove("hidden");
+      } else {
+        warn.classList.add("hidden");
+      }
+    }
+
+    document.getElementById("finalDigest").addEventListener("input", () => { manualEdited = true; updateWhatsAppLink(); });
+    document.getElementById("resetDraftBtn").onclick = () => { manualEdited = false; renderDigest(); };
+    document.getElementById("searchInput").addEventListener("input", () => { renderTabs(); renderItems(); });
+    document.getElementById("lookbackSelect").onchange = loadFeeds;
+    document.getElementById("refreshBtn").onclick = loadFeeds;
+    document.getElementById("newQuotesBtn").onclick = loadQuotes;
+    ["q1Input", "q2Input", "headerInput"].forEach(id => document.getElementById(id).addEventListener("input", () => { manualEdited = false; renderDigest(); }));
+    ["signName", "signMobile", "signWebsite"].forEach(id => document.getElementById(id).addEventListener("input", saveBrandingLocal));
+
+    document.getElementById("copyBtn").onclick = async () => {
+      const text = document.getElementById("finalDigest").value;
+      await navigator.clipboard.writeText(text);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "✅ Copied to Clipboard!";
+      setTimeout(() => btn.textContent = "📋 Copy Full Digest to Clipboard", 2000);
+    };
+
+    document.getElementById("approveBtn").onclick = async () => {
+      const selected = getCombinedItems().filter(it => selectedIds.has(it.id));
+      const now = istToday();
+      const payloadItems = selected.map(it => ({ link: it.link, title: it.title, category: it.category, publishedAt: now }));
+      const quotes = [document.getElementById("q1Input").value.trim(), document.getElementById("q2Input").value.trim()].filter(Boolean);
+
+      const res = await api("history", {
+        method: "POST",
+        body: JSON.stringify({ items: payloadItems, quotes })
+      });
+      publishedHistory = res.items || publishedHistory;
+
+      const loggedIds = new Set(selected.map(s => s.id));
+      allItems = allItems.filter(it => !loggedIds.has(it.id));
+      customItems = customItems.filter(it => !loggedIds.has(it.id));
+      selectedIds.clear();
+      renderTabs();
+      renderItems();
+      alert("Approved & synced to Netlify Cloud! Won't repeat on your mobile or laptop.");
+    };
+
+    document.getElementById("addManualBtn").onclick = () => {
+      const title = document.getElementById("mTitle").value.trim();
+      if (!title) return alert("Please enter a headline.");
+      const id = "man_" + Date.now();
+      const item = {
+        id,
+        category: document.getElementById("mCat").value,
+        source: "Manual Official Entry",
+        title,
+        summary: document.getElementById("mBrief").value.trim(),
+        link: `manual://${id}`,
+        date: istToday(),
+        score: 999
+      };
+      customItems.unshift(item);
+      selectedIds.add(id);
+      document.getElementById("mTitle").value = "";
+      document.getElementById("mBrief").value = "";
+      manualEdited = false;
+      renderTabs();
+      renderItems();
+      renderDigest();
+    };
+
+    let fontSize = parseInt(localStorage.getItem("cadb_font") || "15", 10);
+    const applyFont = () => {
+      document.documentElement.style.setProperty("--font-size", `${fontSize}px`);
+      localStorage.setItem("cadb_font", String(fontSize));
+    };
+    applyFont();
+    document.getElementById("fontDown").onclick = () => { fontSize = Math.max(12, fontSize - 1); applyFont(); };
+    document.getElementById("fontUp").onclick = () => { fontSize = Math.min(20, fontSize + 1); applyFont(); };
+
+    document.getElementById("healthBtn").onclick = () => {
+      document.getElementById("healthBody").innerHTML = feedHealth.map(h => {
+        const icon = h.status === "OK" ? "🟢" : (h.status === "0 items" ? "🟡" : "🔴");
+        return `<div style="padding:0.4rem 0; border-bottom:1px solid #E5E7EB;">${icon} <strong>${escapeHtml(h.category)}</strong> — ${escapeHtml(h.name)}: <code>${escapeHtml(h.status)}</code> (${h.count} items)</div>`;
+      }).join("") || "<p class='muted'>No feed data yet.</p>";
+      document.getElementById("healthModal").classList.remove("hidden");
+    };
+    document.getElementById("closeHealthBtn").onclick = () => document.getElementById("healthModal").classList.add("hidden");
+
+    init();
+  </script>
+</body>
+</html>
