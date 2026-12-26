@@ -1,108 +1,88 @@
 {
   "Income Tax": [
     {
-      "name": "Official CBDT / Income Tax",
-      "url": "https://news.google.com/rss/search?q=site:incometaxindia.gov.in+OR+(CBDT+notification+OR+circular)+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+      "name": "TaxGuru - Income Tax",
+      "url": "https://taxguru.in/income-tax/feed/",
       "priority": 3
     },
     {
-      "name": "TaxGuru - Income Tax",
-      "url": "https://taxguru.in/income-tax/feed/",
-      "priority": 2
+      "name": "CBDT & Income Tax Circulars",
+      "url": "https://news.google.com/rss/search?q=CBDT+notification+OR+CBDT+circular+OR+%22Income+Tax+Act%22+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+      "priority": 3
     },
     {
-      "name": "TaxScan - Income Tax",
-      "url": "https://www.taxscan.in/category/income-tax/feed/",
-      "priority": 2
-    },
-    {
-      "name": "LiveLaw - Tax",
-      "url": "https://www.livelaw.in/rss/tax",
+      "name": "Income Tax Rulings (HC/SC/ITAT)",
+      "url": "https://news.google.com/rss/search?q=ITAT+OR+%22High+Court%22+%22Income+Tax%22+OR+%22Supreme+Court%22+%22Income+Tax%22+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
       "priority": 2
     }
   ],
   "IDT / GST": [
     {
-      "name": "Official CBIC / GST Portal",
-      "url": "https://news.google.com/rss/search?q=(site:cbic.gov.in+OR+site:gst.gov.in+OR+(CBIC+notification+OR+%22GST+Council%22+OR+%22GST+circular%22))+when:3d&hl=en-IN&gl=IN&ceid=IN:en",
+      "name": "TaxGuru - GST",
+      "url": "https://taxguru.in/goods-and-service-tax/feed/",
       "priority": 3
     },
     {
-      "name": "TaxGuru - GST",
-      "url": "https://taxguru.in/goods-and-service-tax/feed/",
-      "priority": 2
+      "name": "CBIC & GST Council Updates",
+      "url": "https://news.google.com/rss/search?q=CBIC+notification+OR+CBIC+circular+OR+%22GST+Council%22+OR+CGST+amendment+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+      "priority": 3
     },
     {
-      "name": "TaxScan - GST",
-      "url": "https://www.taxscan.in/category/gst/feed/",
+      "name": "GST Rulings (HC/GSTAT)",
+      "url": "https://news.google.com/rss/search?q=GST+%22High+Court%22+OR+GSTAT+OR+%22Input+Tax+Credit%22+GST+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
       "priority": 2
     }
   ],
   "Ind AS": [
     {
-      "name": "Official ICAI / Ind AS Updates",
-      "url": "https://news.google.com/rss/search?q=(site:icai.org+OR+%22Ind+AS%22+OR+%22Accounting+Standard%22)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
-      "priority": 3
-    },
-    {
-      "name": "IFRS Foundation News",
-      "url": "https://www.ifrs.org/news-and-events/news/rss/",
+      "name": "TaxGuru - CA & Accounting",
+      "url": "https://taxguru.in/chartered-accountant/feed/",
       "priority": 2
     },
     {
-      "name": "TaxGuru - Accounting & Ind AS",
-      "url": "https://taxguru.in/chartered-accountant/feed/",
-      "priority": 1
+      "name": "Ind AS & Accounting Standards",
+      "url": "https://news.google.com/rss/search?q=%22Ind+AS%22+OR+%22Accounting+Standard%22+ICAI+when:14d&hl=en-IN&gl=IN&ceid=IN:en",
+      "priority": 3
+    },
+    {
+      "name": "IFRS & Schedule III Updates",
+      "url": "https://news.google.com/rss/search?q=IFRS+accounting+OR+%22Schedule+III%22+OR+%22Ind+AS+118%22+when:14d&hl=en-IN&gl=IN&ceid=IN:en",
+      "priority": 2
     }
   ],
   "Audit": [
     {
-      "name": "Official NFRA & ICAI Audit",
-      "url": "https://news.google.com/rss/search?q=(site:nfra.gov.in+OR+NFRA+order+OR+%22ICAI%22+audit+OR+CARO)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+      "name": "NFRA Orders & Circulars",
+      "url": "https://news.google.com/rss/search?q=NFRA+order+OR+NFRA+penalty+OR+NFRA+audit+when:14d&hl=en-IN&gl=IN&ceid=IN:en",
       "priority": 3
     },
     {
-      "name": "TaxGuru - Audit & Assurance",
-      "url": "https://taxguru.in/chartered-accountant/audit/feed/",
-      "priority": 2
-    },
-    {
-      "name": "TaxScan - ICAI & Audit",
-      "url": "https://www.taxscan.in/category/icai/feed/",
-      "priority": 1
+      "name": "ICAI Audit & CARO Updates",
+      "url": "https://news.google.com/rss/search?q=ICAI+audit+OR+%22statutory+audit%22+OR+CARO+OR+%22tax+audit%22+when:14d&hl=en-IN&gl=IN&ceid=IN:en",
+      "priority": 3
     }
   ],
   "Company Law": [
     {
-      "name": "Official MCA Notifications",
-      "url": "https://news.google.com/rss/search?q=(site:mca.gov.in+OR+%22MCA%22+notification+OR+%22Companies+Act%22+amendment)+when:5d&hl=en-IN&gl=IN&ceid=IN:en",
+      "name": "TaxGuru - Company Law",
+      "url": "https://taxguru.in/company-law/feed/",
       "priority": 3
     },
     {
-      "name": "TaxGuru - Company Law",
-      "url": "https://taxguru.in/company-law/feed/",
-      "priority": 2
-    },
-    {
-      "name": "TaxScan - Corporate Law",
-      "url": "https://www.taxscan.in/category/corporate-law/feed/",
-      "priority": 2
+      "name": "MCA & Companies Act Updates",
+      "url": "https://news.google.com/rss/search?q=MCA+notification+OR+%22Companies+Act%22+amendment+OR+NCLT+OR+NCLAT+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+      "priority": 3
     }
   ],
   "MSME": [
     {
-      "name": "Official MSME / PIB / TReDS",
-      "url": "https://news.google.com/rss/search?q=(site:msme.gov.in+OR+(site:pib.gov.in+MSME)+OR+%22MSMED%22+OR+%22TReDS%22+OR+%22Udyam%22+OR+%22MSEFC%22)+when:7d&hl=en-IN&gl=IN&ceid=IN:en",
+      "name": "MSME Ministry, MSMED & TReDS",
+      "url": "https://news.google.com/rss/search?q=MSMED+Act+OR+Udyam+registration+OR+TReDS+MSME+OR+MSEFC+when:14d&hl=en-IN&gl=IN&ceid=IN:en",
       "priority": 3
     },
     {
-      "name": "TaxGuru - MSME",
-      "url": "https://taxguru.in/tag/msme/feed/",
-      "priority": 2
-    },
-    {
-      "name": "TaxScan - MSME",
-      "url": "https://www.taxscan.in/tag/msme/feed/",
+      "name": "MSME 43B(h) & Payment Rulings",
+      "url": "https://news.google.com/rss/search?q=MSME+%2243B%22+OR+%22delayed+payment%22+MSME+OR+MSME+notification+India+when:14d&hl=en-IN&gl=IN&ceid=IN:en",
       "priority": 2
     }
   ]

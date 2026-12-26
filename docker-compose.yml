@@ -5,6 +5,9 @@ services:
     ports:
       - "8501:8501"
     volumes:
-      - ./history.db:/app/history.db
-      - ./config.json:/app/config.json
+      - ./data:/app/data
+      - ./config.json:/app/config.json:ro
+      - ./feeds.json:/app/feeds.json:ro
+    environment:
+      - TZ=Asia/Kolkata
     restart: unless-stopped

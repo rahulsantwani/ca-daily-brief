@@ -1,0 +1,9 @@
+.git
+.github
+__pycache__
+*.pyc
+data/
+history.db*
+.streamlit/secrets.toml
+.env
+README.md

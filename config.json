@@ -1,7 +1,6 @@
 {
   "header": "Respected Members,",
-  "include_source_links": true,
-  "lookback_days": 3,
+  "lookback_days": 5,
   "auto_select_per_category": 2,
-  "signature": "Best Regards,\n[Your Name, ACA/FCA]\n[Your Firm Name]\n[Contact / Website / Telegram Link]"
+  "default_font_px": 15
 }

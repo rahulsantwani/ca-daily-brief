@@ -2,3 +2,6 @@ streamlit>=1.40.0
 feedparser>=6.0.11
 beautifulsoup4>=4.12.3
 requests>=2.32.3
+googlenewsdecoder>=0.2.0
+psycopg[binary]>=3.2.0
+tzdata>=2024.1
